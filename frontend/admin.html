@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
+
+    <title>Emergency Dashboard</title>
+
+    <link rel="stylesheet"
+    href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background:#121212;
+            color:white;
+        }
+
+        /* HEADER */
+
+        .header{
+
+            width:100%;
+
+            padding:12px 20px;
+
+            background:#1e1e1e;
+
+            display:flex;
+
+            justify-content:space-between;
+
+            align-items:center;
+
+            box-shadow:0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        .header h1{
+
+            color:#ff4b4b;
+
+            font-size:24px;
+        }
+
+        .toggle-btn{
+
+            background:#ff4b4b;
+
+            border:none;
+
+            padding:8px 14px;
+
+            border-radius:8px;
+
+            color:white;
+
+            cursor:pointer;
+
+            font-size:12px;
+        }
+
+        /* DASHBOARD */
+
+        .dashboard{
+            padding:15px;
+        }
+
+        /* CARDS */
+
+        .stats-container{
+
+            display:flex;
+
+            gap:12px;
+
+            margin-bottom:18px;
+
+            flex-wrap:wrap;
+        }
+
+        .card{
+
+            flex:1;
+
+            min-width:180px;
+
+            background:#1e1e1e;
+
+            padding:10px;
+
+            border-radius:12px;
+
+            text-align:center;
+
+            box-shadow:0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .card h2{
+
+            color:#ff4b4b;
+
+            margin-bottom:5px;
+
+            font-size:18px;
+        }
+
+        .card h1{
+            font-size:22px;
+        }
+
+        /* MAP */
+
+        .map-container{
+
+            position:relative;
+
+            width:75%;
+
+            margin:auto;
+        }
+
+        .map-btn{
+
+            position:absolute;
+
+            top:10px;
+            right:10px;
+
+            z-index:1000;
+
+            background:#ff4b4b;
+
+            color:white;
+
+            border:none;
+
+            padding:8px 12px;
+
+            border-radius:8px;
+
+            cursor:pointer;
+
+            font-size:12px;
+        }
+
+        #map{
+
+            width:100%;
+
+            height:250px;
+
+            border-radius:15px;
+
+            overflow:hidden;
+
+            margin-bottom:20px;
+
+            box-shadow:0 5px 15px rgba(0,0,0,0.4);
+
+            transition:0.3s;
+        }
+
+        .full-map{
+
+            width:100% !important;
+
+            height:80vh !important;
+        }
+
+        /* TABLE */
+
+        .table-box{
+
+            background:#1e1e1e;
+
+            padding:12px;
+
+            border-radius:12px;
+
+            overflow-x:auto;
+        }
+
+        table{
+
+            width:100%;
+
+            border-collapse:collapse;
+        }
+
+        th{
+
+            background:#ff4b4b;
+
+            color:white;
+
+            padding:10px;
+
+            font-size:13px;
+        }
+
+        td{
+
+            padding:8px;
+
+            text-align:center;
+
+            border-bottom:1px solid #333;
+
+            font-size:12px;
+        }
+
+        tr:hover{
+            background:#2a2a2a;
+        }
+
+        img{
+
+            width:40px;
+
+            border-radius:6px;
+        }
+
+        /* BUTTONS */
+
+        button{
+
+            padding:6px 10px;
+
+            border:none;
+
+            border-radius:6px;
+
+            cursor:pointer;
+
+            color:white;
+
+            transition:0.3s;
+
+            font-size:11px;
+        }
+
+        .delete-btn{
+            background:red;
+        }
+
+        .delete-btn:hover{
+            background:darkred;
+        }
+
+        .status-btn{
+
+            background:green;
+
+            margin-right:4px;
+        }
+
+        .status-btn:hover{
+            background:darkgreen;
+        }
+
+        /* STATUS */
+
+        .pending{
+
+            color:orange;
+
+            font-weight:bold;
+        }
+
+        .resolved{
+
+            color:lightgreen;
+
+            font-weight:bold;
+        }
+
+        /* IMAGE MODAL */
+
+        .image-modal{
+
+            display:none;
+
+            position:fixed;
+
+            z-index:9999;
+
+            left:0;
+            top:0;
+
+            width:100%;
+            height:100%;
+
+            background:rgba(0,0,0,0.95);
+
+            backdrop-filter:blur(5px);
+
+            justify-content:center;
+
+            align-items:center;
+        }
+
+        .image-modal img{
+
+            width:auto;
+
+            max-width:90vw;
+
+            max-height:70vh;
+
+            object-fit:contain;
+
+            border-radius:12px;
+
+            background:white;
+
+            padding:10px;
+
+            box-shadow:0 0 25px rgba(255,255,255,0.3);
+        }
+
+        .close-btn{
+
+            position:absolute;
+
+            top:20px;
+            right:35px;
+
+            font-size:50px;
+
+            color:white;
+
+            cursor:pointer;
+
+            transition:0.3s;
+        }
+
+        .close-btn:hover{
+
+            color:red;
+        }
+
+        /* DOWNLOAD BUTTON */
+
+        #downloadBtn{
+
+            background:#ff4b4b;
+
+            color:white;
+
+            padding:10px 18px;
+
+            border-radius:8px;
+
+            text-decoration:none;
+
+            font-size:14px;
+        }
+
+        #downloadBtn:hover{
+
+            background:red;
+        }
+
+        /* MOBILE */
+
+        @media(max-width:768px){
+
+            .header{
+
+                flex-direction:column;
+
+                gap:10px;
+            }
+
+            .header h1{
+                font-size:22px;
+            }
+
+            .stats-container{
+                flex-direction:column;
+            }
+
+            .map-container{
+                width:100%;
+            }
+
+            #map{
+                height:220px;
+            }
+
+            table{
+                font-size:11px;
+            }
+
+            th,td{
+                padding:6px;
+            }
+        }
+
+        /* LIGHT MODE */
+
+        .light-mode{
+
+            background:#f4f4f4;
+
+            color:black;
+        }
+
+        .light-mode .header{
+            background:white;
+        }
+
+        .light-mode .card{
+            background:white;
+        }
+
+        .light-mode .table-box{
+            background:white;
+        }
+
+        .light-mode td{
+            border-bottom:1px solid #ddd;
+        }
+
+    </style>
+
+</head>
+
+<body id="body">
+
+    <div class="header">
+
+        <h1>🚑 Emergency Dashboard</h1>
+
+        <button class="toggle-btn"
+        onclick="toggleMode()">
+
+            🌙 Toggle Mode
+
+        </button>
+
+    </div>
+
+    <div class="dashboard">
+
+        <div class="stats-container">
+
+            <div class="card">
+                <h2>Total Alerts</h2>
+                <h1 id="totalAlerts">0</h1>
+            </div>
+
+            <div class="card">
+                <h2>Pending</h2>
+                <h1 id="pendingAlerts">0</h1>
+            </div>
+
+            <div class="card">
+                <h2>Resolved</h2>
+                <h1 id="resolvedAlerts">0</h1>
+            </div>
+
+        </div>
+
+        <!-- MAP -->
+
+        <div class="map-container">
+
+            <button class="map-btn"
+            onclick="toggleMapSize()">
+
+                ⛶ Fullscreen
+
+            </button>
+
+            <div id="map"></div>
+
+        </div>
+
+        <!-- TABLE -->
+
+        <div class="table-box">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>No</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Image</th>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="tableData"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- IMAGE MODAL -->
+
+    <div id="imageModal" class="image-modal">
+
+        <span class="close-btn"
+        onclick="closeImage()">
+
+            ✖
+
+        </span>
+
+        <div style="text-align:center;">
+
+            <img id="modalImage">
+
+            <br><br>
+
+            <a id="downloadBtn"
+            download="emergency-image.jpg">
+
+                Download Image
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+    <script src="admin.js"></script>
+
+</body>
+</html>
