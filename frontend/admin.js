@@ -280,8 +280,10 @@ function toggleMapSize(){
 
 function toggleMode(){
 
-    document.getElementById("body")
-    .classList.toggle("light-mode");
+    const body = document.getElementById("body");
+    body.classList.toggle("light-mode");
+    const isLight = body.classList.contains("light-mode");
+    localStorage.setItem("darkMode", isLight ? "false" : "true");
 
 }
 

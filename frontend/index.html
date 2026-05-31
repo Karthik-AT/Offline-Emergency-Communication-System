@@ -23,6 +23,29 @@
             background:linear-gradient(135deg,#ff4b4b,#ff7b7b);
         }
 
+        body.dark-mode {
+            background: #121212 !important;
+        }
+        body.dark-mode .container {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+        body.dark-mode h1 {
+            color: #fff;
+        }
+        body.dark-mode p {
+            color: #aaa;
+        }
+        body.dark-mode input {
+            background: #2a2a2a;
+            border-color: #444;
+            color: #fff;
+        }
+        body.dark-mode input:focus {
+            border-color: #ff4b4b;
+        }
+
         .container{
             width:400px;
             background:white;
@@ -78,6 +101,33 @@
             transform:scale(1.02);
         }
 
+        .logout-btn{
+            background:#666;
+            margin-top:10px;
+            font-size:15px;
+            flex: 1;
+        }
+
+        .logout-btn:hover{
+            background:#444;
+        }
+
+        .profile-btn{
+            background:#4caf50;
+            margin-top:10px;
+            font-size:15px;
+            flex: 1;
+        }
+
+        .profile-btn:hover{
+            background:#388e3c;
+        }
+
+        .button-group{
+            display:flex;
+            gap:10px;
+        }
+
         .footer{
             margin-top:20px;
             color:gray;
@@ -128,12 +178,38 @@
             Send Emergency
         </button>
 
+        <div class="button-group">
+            <button class="profile-btn" onclick="window.location.href='profile.html'">
+                Profile
+            </button>
+        </div>
+
         <div class="footer">
             Offline-First Emergency Communication System
         </div>
 
     </div>
 
+    <script>
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        } else if (localStorage.getItem("userRole") === "admin") {
+            window.location.href = "admin.html";
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            if (localStorage.getItem("darkMode") === "true") {
+                document.body.classList.add("dark-mode");
+            }
+        });
+
+        function logout() {
+            localStorage.removeItem("isLoggedIn");
+            localStorage.removeItem("userRole");
+            localStorage.removeItem("username");
+            window.location.href = "login.html";
+        }
+    </script>
     <script src="app.js"></script>
 
 </body>

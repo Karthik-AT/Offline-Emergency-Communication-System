@@ -442,12 +442,28 @@
 
         <h1>🚑 Emergency Dashboard</h1>
 
-        <button class="toggle-btn"
-        onclick="toggleMode()">
+        <script>
+        if (localStorage.getItem("isLoggedIn") !== "true" || localStorage.getItem("userRole") !== "admin") {
+            window.location.href = "login.html";
+        }
 
-            🌙 Toggle Mode
+        // Load theme mode on start
+        window.addEventListener("DOMContentLoaded", () => {
+            if (localStorage.getItem("darkMode") === "false") {
+                document.getElementById("body").classList.add("light-mode");
+            }
+        });
+    </script>
 
-        </button>
+        <div>
+            <button class="toggle-btn" onclick="toggleMode()">
+                🌙 Toggle Mode
+            </button>
+
+            <button class="logout-btn" style="background:#4caf50;" onclick="window.location.href='profile.html'">
+                Profile
+            </button>
+        </div>
 
     </div>
 
